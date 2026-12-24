@@ -1,0 +1,41 @@
+name: PHP 8.3 + MongoDB Backend QA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  phpunit-qa:
+    name: PHP 8.3 + ext-mongodb (urbanpower_qa_test)
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3 with mongodb extension
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mongodb, json, mbstring, openssl, curl
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run PHPUnit QA Suite (urbanpower_qa_test)
+        env:
+          NODE_ENV: test
+          DATABASE_URL: mongodb://127.0.0.1:27017/urbanpower_qa_test
+          MONGO_DB_NAME: urbanpower_qa_test
+          JWT_SECRET: qa-runner-jwt-secret-key-at-least-32-chars
+          SANDBOX_OTP: 'true'
+          CORS_ORIGIN: http://localhost:5173
+        run: ./vendor/bin/phpunit --testdox

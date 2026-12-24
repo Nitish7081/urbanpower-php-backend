@@ -1,0 +1,25 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Composer Dependencies
+/vendor/
+
+# Runtime Storage
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+/storage/backups/*
+!/storage/backups/.gitkeep
+
+# Test & IDE Caches
+/.phpunit.result.cache
+/.phpunit.cache/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
