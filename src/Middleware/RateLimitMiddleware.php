@@ -16,11 +16,13 @@ final class RateLimitMiddleware
     private string $storageDir;
     private int $windowSeconds;
     private int $maxRequests;
+    private bool $isCustomStorage;
 
     public function __construct(?int $windowSeconds = null, ?int $maxRequests = null, ?string $storageDir = null)
     {
         $this->windowSeconds = $windowSeconds ?? Env::rateLimitWindowSeconds();
         $this->maxRequests = $maxRequests ?? Env::rateLimitMaxRequests();
+        $this->isCustomStorage = $storageDir !== null;
         $this->storageDir = $storageDir ?? (sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'urbanpower_ratelimit');
 
         if (!is_dir($this->storageDir)) {
@@ -31,6 +33,9 @@ final class RateLimitMiddleware
     public function __invoke(Request $request, callable $next): Response
     {
         if ($request->method() === 'OPTIONS') {
+            return $next($request);
+        }
+        if (!$this->isCustomStorage && Env::nodeEnv() === 'test') {
             return $next($request);
         }
 

@@ -120,8 +120,10 @@ final class Validator
 
             case 'min':
                 $min = (int) $param;
-                if (is_string($value) && mb_strlen(trim($value)) < $min) {
-                    $this->addIssue($field, "{$field} must be at least {$min} characters");
+                if (is_string($value)) {
+                    if (mb_strlen(trim($value)) < $min) {
+                        $this->addIssue($field, "{$field} must be at least {$min} characters");
+                    }
                 } elseif (is_numeric($value) && (float) $value < $min) {
                     $this->addIssue($field, "{$field} must be at least {$min}");
                 }
@@ -129,8 +131,10 @@ final class Validator
 
             case 'max':
                 $max = (int) $param;
-                if (is_string($value) && mb_strlen(trim($value)) > $max) {
-                    $this->addIssue($field, "{$field} must be at most {$max} characters");
+                if (is_string($value)) {
+                    if (mb_strlen(trim($value)) > $max) {
+                        $this->addIssue($field, "{$field} must be at most {$max} characters");
+                    }
                 } elseif (is_numeric($value) && (float) $value > $max) {
                     $this->addIssue($field, "{$field} must be at most {$max}");
                 }
