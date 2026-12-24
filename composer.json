@@ -18,9 +18,13 @@
   },
   "autoload": {
     "psr-4": {
-      "UrbanPower\\": "src/",
-      "UrbanPower\\Config\\": "config/"
-    }
+      "UrbanPower\\": "src/"
+    },
+    "files": [
+      "config/env.php",
+      "config/mongo.php",
+      "config/rbac.php"
+    ]
   },
   "autoload-dev": {
     "psr-4": {
