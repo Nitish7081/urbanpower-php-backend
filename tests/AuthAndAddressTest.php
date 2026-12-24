@@ -101,7 +101,7 @@ final class AuthAndAddressTest extends TestCase
             'code' => $sendData['devOtp'],
             'name' => 'OTP User',
         ]));
-        $this->assertSame(200, $verify->status());
+        $this->assertSame(200, $verify->status(), $verify->body());
         $verifyData = json_decode($verify->body(), true);
         $this->assertTrue($verifyData['user']['isPhoneVerified']);
 

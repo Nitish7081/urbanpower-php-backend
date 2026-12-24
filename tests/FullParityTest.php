@@ -222,6 +222,7 @@ final class FullParityTest extends TestCase
             'identifier' => 'superadmin@urbanpower.in',
             'password' => 'AdminPass123!',
         ]));
+        $this->assertSame(200, $res->status(), $res->body());
         return json_decode($res->body(), true)['token'];
     }
 }
