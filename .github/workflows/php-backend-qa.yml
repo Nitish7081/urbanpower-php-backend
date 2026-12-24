@@ -43,4 +43,14 @@ jobs:
           JWT_SECRET: qa-runner-jwt-secret-key-at-least-32-chars
           SANDBOX_OTP: 'true'
           CORS_ORIGIN: http://localhost:5173
-        run: ./vendor/bin/phpunit --testdox
+        run: |
+          set +e
+          ./vendor/bin/phpunit --testdox 2>&1 | tee phpunit.log
+          rc=${PIPESTATUS[0]}
+          summary=$(tail -n 35 phpunit.log | tr '\n' ' ')
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=PHPUnit Output::$summary"
+          else
+            echo "::notice title=PHPUnit Output::$summary"
+          fi
+          exit $rc
