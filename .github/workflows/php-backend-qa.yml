@@ -24,8 +24,13 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mongodb, json, mbstring, openssl, curl
+          extensions: mongodb, json, mbstring, openssl, curl, dom, xml, xmlwriter, ctype, tokenizer
           tools: composer:v2
+
+      - name: Verify PHP & ext-mongodb
+        run: |
+          php -v
+          php -r "echo 'ext-mongodb: ' . (phpversion('mongodb') ?: 'NOT LOADED') . PHP_EOL;"
 
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
