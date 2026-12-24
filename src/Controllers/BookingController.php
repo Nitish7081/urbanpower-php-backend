@@ -434,10 +434,15 @@ final class BookingController
 
         foreach ($bookings as &$b) {
             $bid = $b['id'];
-            $b['items'] = $itemsByBooking[$bid] ?? [];
-            $b['payment'] = $paymentByBooking[$bid] ?? null;
+            $joinedItems = $itemsByBooking[$bid] ?? [];
+            $b['items'] = $joinedItems !== [] ? $joinedItems : (is_array($b['items'] ?? null) ? $b['items'] : []);
+            $b['payment'] = $paymentByBooking[$bid] ?? ($b['payment'] ?? null);
             $b['reviews'] = $reviewsByBooking[$bid] ?? [];
-            $b['customer'] = $custMap[$b['customerId'] ?? ''] ?? null;
+            $b['customer'] = $custMap[$b['customerId'] ?? ''] ?? (
+                !empty($b['customerName']) || !empty($b['customerPhone'])
+                    ? ['name' => $b['customerName'] ?? 'Customer', 'phone' => $b['customerPhone'] ?? '', 'email' => $b['customerEmail'] ?? null]
+                    : null
+            );
             if (!empty($b['providerId']) && isset($provMap[$b['providerId']])) {
                 $prov = $provMap[$b['providerId']];
                 $prov['providerProfile'] = $profByUser[$b['providerId']] ?? null;
