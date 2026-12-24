@@ -126,4 +126,38 @@ final class FoundationTest extends TestCase
         $ping = MongoConnection::ping('urbanpower_qa_test');
         $this->assertTrue($ping['connected'], 'Expected MongoDB ping to succeed on QA database.');
     }
+
+    public function testProductionModeRejectsWeakOrPlaceholderJwtSecret(): void
+    {
+        $prevEnv = $_ENV['NODE_ENV'] ?? null;
+        $prevJwt = $_ENV['JWT_SECRET'] ?? null;
+
+        try {
+            $_ENV['NODE_ENV'] = 'production';
+            foreach (['', 'short', 'CHANGE_ME_TO_A_LONG_RANDOM_SECRET', 'metroease-local-dev-jwt-secret-key-2026'] as $bad) {
+                $_ENV['JWT_SECRET'] = $bad;
+                $threw = false;
+                try {
+                    Env::jwtSecret();
+                } catch (\RuntimeException) {
+                    $threw = true;
+                }
+                $this->assertTrue($threw, "Expected production mode to reject insecure JWT_SECRET: {$bad}");
+            }
+
+            $_ENV['JWT_SECRET'] = str_repeat('a1b2c3d4', 8);
+            $this->assertSame(64, strlen(Env::jwtSecret()));
+        } finally {
+            if ($prevEnv === null) {
+                unset($_ENV['NODE_ENV']);
+            } else {
+                $_ENV['NODE_ENV'] = $prevEnv;
+            }
+            if ($prevJwt === null) {
+                unset($_ENV['JWT_SECRET']);
+            } else {
+                $_ENV['JWT_SECRET'] = $prevJwt;
+            }
+        }
+    }
 }

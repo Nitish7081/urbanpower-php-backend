@@ -86,7 +86,22 @@ final class Env
 
     public static function jwtSecret(): string
     {
-        return (string) self::get('JWT_SECRET', 'metroease-local-dev-jwt-secret-key-2026');
+        $secret = trim((string) self::get('JWT_SECRET', ''));
+        if (self::isProduction()) {
+            $lower = strtolower($secret);
+            $isPlaceholder = $secret === ''
+                || strlen($secret) < 32
+                || str_contains($lower, 'change_me')
+                || str_contains($lower, 'change-this')
+                || str_contains($lower, 'replace_with')
+                || str_contains($lower, 'metroease-local-dev');
+
+            if ($isPlaceholder) {
+                throw new \RuntimeException('JWT_SECRET is missing, too short, or uses a placeholder in production.');
+            }
+        }
+
+        return $secret !== '' ? $secret : 'metroease-local-dev-jwt-secret-key-2026';
     }
 
     public static function jwtExpiresIn(): string
